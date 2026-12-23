@@ -1,4 +1,7 @@
 """The card gets on the list of dashboard resources, once."""
+import re
+from pathlib import Path
+
 from homeassistant.core import HomeAssistant
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -6,6 +9,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.csomagfigyelo import async_remove_entry
 from custom_components.csomagfigyelo.card import async_add_card
 from custom_components.csomagfigyelo.const import CARD_URL, DOMAIN, VERSION
+from custom_components.csomagfigyelo.parser import COURIERS
 
 
 async def _resources(hass):
@@ -44,3 +48,8 @@ async def test_yaml_resources(hass: HomeAssistant):
     assert await async_setup_component(hass, "frontend", {})
     await async_add_card(hass, CARD_URL, VERSION)
     assert f"{CARD_URL}?v={VERSION}" in hass.data["frontend_extra_module_url"].urls
+
+
+def test_every_courier_has_a_logo():
+    card = Path(__file__).parents[1] / "custom_components/csomagfigyelo/frontend/csomagfigyelo-card.js"
+    assert set(re.findall(r'^  (\w+): "data:image/', card.read_text(encoding="utf-8"), re.M)) == set(COURIERS)
